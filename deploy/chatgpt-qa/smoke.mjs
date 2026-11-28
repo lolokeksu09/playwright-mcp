@@ -33,7 +33,8 @@ const result = await rpc('tools/call',{name:'browser_navigate',arguments:{url:'h
 assert.notEqual(result.isError,true,JSON.stringify(result));
 const snapshot = await rpc('tools/call',{name:'browser_snapshot',arguments:{}});
 assert.match(JSON.stringify(snapshot),/Run check/);
-const ref = JSON.stringify(snapshot).match(/\[ref=(e\d+)\]/)?.[1];
+const snapshotText = snapshot.content.filter(item => item.type === 'text').map(item => item.text).join('\n');
+const ref = snapshotText.split('\n').find(line => /button.*Run check/.test(line))?.match(/\[ref=(e\d+)\]/)?.[1];
 assert.ok(ref, 'fixture button ref missing');
 const clicked = await rpc('tools/call',{name:'browser_click',arguments:{element:'Run check',ref}});
 assert.notEqual(clicked.isError,true,JSON.stringify(clicked));
