@@ -1,0 +1,9 @@
+# Isolated Playwright QA MCP
+
+This is a fork-only deployment of the existing pinned Playwright MCP engine, not a replacement. The first acceptance target is an intentionally disposable local fixture on an internal Docker network. The gateway requires a random bearer key, preserves the native MCP session, filters tool discovery and rejects non-allowlisted tools and direct navigation targets. No arbitrary code, arbitrary file access, external network browsing, persisted login profile or production site is enabled.
+
+The origin filter is **not** a security boundary: clicks and redirects can navigate. Docker internal networking is defense in depth, not a guarantee against host access. Run only on a dedicated disposable QA VM with host firewall isolation and no production credentials, device sockets or host mounts. The upstream browser image disables Chromium sandboxing; do not deploy this profile on the Ventry production VDS. Do not expose port 18082 publicly. The fixture has no sensitive data.
+
+Local acceptance: from this directory, export QA_MCP_TOKEN="$(openssl rand -hex 32)" (do not print it), run docker compose up -d --build, then node smoke.mjs. Stop with docker compose down -v (removes this disposable stack). The test must prove authentication, forbidden calls, actual browser navigation and UI mutation. No claim of successful runtime or ChatGPT connection until observed.
+
+For real staging QA, first define a separately isolated staging target and enforce network egress/host firewall rules; add its exact origin to the server-side allowlist only after review. Connect through verified HTTPS and host-supported authentication only after testing. Never expose the unrestricted upstream MCP server directly. This profile supports POST/DELETE Streamable HTTP, not GET SSE; verify client compatibility.
