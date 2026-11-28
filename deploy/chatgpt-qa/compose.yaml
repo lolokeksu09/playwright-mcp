@@ -1,0 +1,40 @@
+services:
+  browser:
+    build:
+      context: ../..
+    command: ["--port", "8931", "--host", "0.0.0.0", "--allowed-hosts", "browser:8931", "--isolated"]
+    networks: [qa]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 2g
+    pids_limit: 256
+    shm_size: 256m
+    init: true
+  fixture:
+    build:
+      context: .
+      dockerfile: fixture.Dockerfile
+    networks: [qa]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    read_only: true
+    mem_limit: 128m
+    pids_limit: 32
+  gateway:
+    build:
+      context: .
+      dockerfile: gateway.Dockerfile
+    environment:
+      QA_MCP_TOKEN: ${QA_MCP_TOKEN:?Generate a unique key}
+      QA_ORIGINS: http://fixture:8080
+    networks: [qa, ingress]
+    ports: ["127.0.0.1:18082:8080"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    read_only: true
+    mem_limit: 128m
+    pids_limit: 32
+networks:
+  qa:
+    internal: true
+  ingress: {}

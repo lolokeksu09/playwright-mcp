@@ -1,0 +1,27 @@
+name: QA MCP isolated fixture
+on:
+  pull_request:
+    paths:
+      - 'deploy/chatgpt-qa/**'
+      - '.github/workflows/qa-mcp.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: deploy/chatgpt-qa
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build and test isolated native browser
+        run: |
+          export QA_MCP_TOKEN="$(openssl rand -hex 32)"
+          echo "::add-mask::$QA_MCP_TOKEN"
+          trap 'docker compose down -v' EXIT
+          docker compose up -d --build
+          node smoke.mjs
