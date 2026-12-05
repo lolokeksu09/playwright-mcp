@@ -48,6 +48,8 @@ Labels: `fix`, `feat`, `chore`, `docs`, `test`, `devops`
 ```bash
 git checkout -b fix-39562
 # ... make changes ...
+
+[REPO_MAP.md](REPO_MAP.md) — карта исходников, документации и тестов по задачам.
 git add <changed-files>
 git commit -m "$(cat <<'EOF'
 fix(proxy): handle SOCKS proxy authentication
